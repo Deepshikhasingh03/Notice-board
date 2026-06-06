@@ -1,0 +1,40 @@
+// Prisma schema for the Notice Board.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Category {
+  Exam
+  Event
+  General
+}
+
+enum Priority {
+  Normal
+  Urgent
+}
+
+model Notice {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  category    Category
+  priority    Priority @default(Normal)
+  publishDate DateTime
+  // Optional image stored as a data URL (base64). Kept simple so the app works
+  // on Vercel without needing an external object store.
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Composite index matching the list-page query: Urgent first, newest first.
+  @@index([priority, publishDate])
+}
+
